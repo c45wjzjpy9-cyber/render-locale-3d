@@ -25,7 +25,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <button id="bM">Mostra misure</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca divano, porte, porta finestra o tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 9</i></div>
+<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca divano, porte, porta finestra o tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 10</i></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -68,6 +68,7 @@ var frame=new THREE.MeshLambertMaterial({color:0x444444});
 var doorIv=new THREE.MeshLambertMaterial({color:0xf2ead2});
 var bronzeGlass=new THREE.MeshLambertMaterial({color:0x9a6b3a,transparent:true,opacity:0.45,side:THREE.DoubleSide});
 var bronzeFrame=new THREE.MeshLambertMaterial({color:0x5a3d1e});
+var bronzeMirror=new THREE.MeshPhongMaterial({color:0x8a5f33,specular:0xffdca8,shininess:120,emissive:0x1f1307});
 var beige=new THREE.MeshLambertMaterial({color:0xe0ccb1});
 function steel0(){return new THREE.MeshLambertMaterial({color:0xbfc3c8});}
 
@@ -122,14 +123,13 @@ var rad=new THREE.MeshLambertMaterial({color:0xf4f4f1});
 for(var k=0;k<8;k++){box(125+k*5,663,125+k*5+5,673,10,210,rad);}
 for(var j=0;j<8;j++){box(418.5,81+j*5,428.5,81+j*5+5,10,210,rad);}
 var oak=new THREE.MeshLambertMaterial({color:0xc8a574});
-var mir=new THREE.MeshLambertMaterial({color:0xaec6d6,emissive:0x2a3a46});
 var D=35;
-/* mobile che incornicia lo specchio (parete tra le due porte): beige #E0CCB1 */
+/* mobile che incornicia lo specchio (parete tra le due porte): beige #E0CCB1, specchio bronzo */
 box(200,673-D,250,673,30,230,beige);
 box(320,673-D,370,673,30,230,beige);
 box(250,673-D,320,673,30,66,beige);
 box(250,673-D,320,673,194,230,beige);
-box(250,671,320,673,66,194,mir);
+box(250,671,320,673,66,194,bronzeMirror);
 var white=new THREE.MeshLambertMaterial({color:0xf6f6f4});
 var cream=new THREE.MeshLambertMaterial({color:0xefd9bd});
 var marble=new THREE.MeshLambertMaterial({color:0xe6e6e3});
@@ -182,7 +182,8 @@ box(410,Y0+60,425,Y0+120,76,78,oak,false);
 box(410,Y0+60,425,Y0+120,152,154,oak,false);
 box(393,Y0+0.3,397,Y0+59.7,0,230,white);
 box(393,Y0+120.3,397,Y0+179.7,0,230,white);
-box(394,Y0+60.3,396,Y0+119.7,2,228,glass,false);
+/* anta centrale del mobile da 180: specchio bronzo */
+box(394,Y0+60.3,396,Y0+119.7,2,228,bronzeMirror,false);
 box(393,Y0+60.3,397,Y0+64,0,230,frame,false);
 box(393,Y0+116,397,Y0+119.7,0,230,frame,false);
 box(393,Y0+60.3,397,Y0+119.7,0,4,frame,false);
@@ -365,7 +366,6 @@ return {line:l,label:s};
 function dim(x1,y1,x2,y2,z){z=z||2;return mline(new THREE.Vector3(x1,z,-y1),new THREE.Vector3(x2,z,-y2));}
 function vdim(x,y,z0,z1){return mline(new THREE.Vector3(x,z0,-y),new THREE.Vector3(x,z1,-y));}
 
-/* pianta: facciata e perimetro */
 dim(0,-30,125.5,-30);dim(125.5,-30,281.5,-30);dim(281.5,-30,428.5,-30);
 dim(0,-65,428.5,-65);
 dim(-30,0,-30,530);
@@ -375,34 +375,28 @@ dim(105,710,428.5,710);
 dim(475,579.5,475,663);
 dim(485,173.5,485,579.5);dim(485,121,485,173.5);dim(485,0,485,121);
 dim(407,95,428.5,95);
-/* cucina */
 dim(80,0,80,60);dim(80,60,80,470);dim(80,470,80,530);
 dim(0,300,60,300,90);
 dim(0,320,35,320,150);
 vdim(70,300,0,90);vdim(40,300,0,150);vdim(40,320,150,270);vdim(60,20,0,270);
-/* divano */
 dim(CX0-AW,SY1+20,CX1+AW,SY1+20);
 dim(CX1+AW+15,SY0,CX1+AW+15,SY1);
 vdim(CX0+10,SY1,0,70);
 dim(60,440,CX0-AW,440);
-/* tavolo */
 tDim=dim(TX-62,TY-60,TX-62,TY+60);
 dim(TX-45,TY-68,TX+45,TY-68,77);
 vdim(TX+45,TY-60,0,77);
-/* mobile TV, TV, mensola */
 dim(295,40,415,40,60);
 vdim(290,16,0,30);vdim(290,16,30,60);
 vdim(tx0-10,10,0,80);vdim(tx0-10,10,80,80+th2);
 dim(tx0,10,tx0+tw,10,80+th2);
 dim(305,25,405,25,158);
 vdim(300,10,0,155);
-/* mobile specchio */
 dim(200,640,370,640,230);
 dim(250,660,320,660,66);
 vdim(255,660,66,194);
 vdim(195,650,0,230);
 vdim(195,650,0,30);
-/* altezze aperture e parete */
 vdim(-30,-30,0,270);
 vdim(125.5,-20,0,230);
 vdim(90,610,0,210);
