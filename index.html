@@ -22,9 +22,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <button id="bL">Recliner sinistra</button><button id="bR">Recliner destra</button>
 <button id="bD">Apri porta battente</button><button id="bS">Apri porta scorrevole</button><button id="bF">Apri porta finestra</button>
 <button id="bT">Allunga tavolo a 180</button>
+<button id="bM">Mostra misure</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca divano, porte, porta finestra o tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 8</i></div>
+<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca divano, porte, porta finestra o tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 9</i></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -219,6 +220,7 @@ tpart(5,73,5,TX+38,36.5,-(TY-50),tabM);
 tpart(5,73,5,TX-38,36.5,-(TY+50),tabM);
 tpart(5,73,5,TX+38,36.5,-(TY+50),tabM);
 var tE=0,tEt=0;
+var tDim=null;
 function chair(x,y,phi){
 var g=new THREE.Group();
 function part(w,h,d,px,py,pz){
@@ -243,8 +245,11 @@ var o=28+tE*0.6;
 chR1.position.z=-(TY+o);chL1.position.z=-(TY+o);
 chR2.position.z=-(TY-o);chL2.position.z=-(TY-o);
 document.getElementById('tl').textContent=Math.round(120+2*tE)+' x 90';
+if(tDim){
+tDim.line.geometry.setFromPoints([new THREE.Vector3(TX-62,2,-(TY-60-tE)),new THREE.Vector3(TX-62,2,-(TY+60+tE))]);
+tDim.label.userData.set(fmt(120+2*tE));
 }
-updateTable();
+}
 
 /* ---------- DIVANO con recliner: il bracciolo resta fermo, si allunga solo la parte sotto ---------- */
 var sofaM=new THREE.MeshLambertMaterial({color:0x8f8a84});
@@ -331,68 +336,82 @@ rect(428.5,579.5,441.5,663);
 rect(428.5,173.5,441.5,579.5);
 var gr=new THREE.GridHelper(1400,28,0x999999,0xcccccc);gr.position.set(215,-0.5,-330);gr.material.transparent=true;gr.material.opacity=0.4;scene.add(gr);
 
-/* ---------- quote ---------- */
-function label(t){
+/* ---------- MISURE (opzionali): il valore è sempre calcolato dalle coordinate, mai scritto a mano ---------- */
+var mG=new THREE.Group();mG.visible=false;scene.add(mG);
+var lmat=new THREE.LineBasicMaterial({color:0x185FA5});
+function fmt(n){return String(Math.round(n*10)/10).replace('.',',');}
+function mkLabel(t){
 var c=document.createElement('canvas');c.width=256;c.height=96;
-var x=c.getContext('2d');
+var tex=new THREE.CanvasTexture(c);
+var s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));
+s.scale.set(64,24,1);s.renderOrder=10;
+s.userData.set=function(tt){
+var x=c.getContext('2d');x.clearRect(0,0,256,96);
 x.fillStyle='rgba(255,255,255,0.92)';x.strokeStyle='#185FA5';x.lineWidth=4;
 x.beginPath();x.rect(6,10,244,76);x.fill();x.stroke();
-x.fillStyle='#0C447C';x.font='500 52px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,50);
-var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
-s.scale.set(64,24,1);s.renderOrder=10;return s;
+x.fillStyle='#0C447C';x.font='500 52px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(tt,128,50);
+tex.needsUpdate=true;
+};
+s.userData.set(t);
+return s;
 }
-var lmat=new THREE.LineBasicMaterial({color:0x185FA5});
-function dim(x1,y1,x2,y2,t){
-var g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x1,2,-y1),new THREE.Vector3(x2,2,-y2)]);
-scene.add(new THREE.Line(g,lmat));
-var s=label(t);s.position.set((x1+x2)/2,6,-(y1+y2)/2);scene.add(s);
+function mline(a,b){
+var l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),lmat);
+l.frustumCulled=false;mG.add(l);
+var s=mkLabel(fmt(a.distanceTo(b)));
+s.position.copy(a).add(b).multiplyScalar(0.5);s.position.y+=4;mG.add(s);
+return {line:l,label:s};
 }
-function hl(x,y,z,t){var s=label(t);s.position.set(x,z,-y);scene.add(s);}
-dim(0,-30,125.5,-30,'125,5');dim(125.5,-30,281.5,-30,'156');dim(281.5,-30,428.5,-30,'147');
-dim(0,-65,428.5,-65,'428,5');
-dim(-30,0,-30,530,'530');
-dim(0,500,105,500,'105');
-dim(70,560,70,660,'100');
-dim(105,710,428.5,710,'321');
-dim(475,579.5,475,663,'80');
-dim(485,173.5,485,579.5,'406');
-dim(485,121,485,173.5,'52,5');
-dim(485,0,485,121,'121');
-dim(407,95,428.5,95,'21,5');
-dim(105,640,125,640,'20');
-dim(125,610,165,610,'40');
-dim(165,625,200,625,'35');
-dim(105,590,200,590,'95');
-dim(200,610,370,610,'170');
-dim(395,81,395,121,'40');
-dim(80,0,80,60,'60');dim(80,60,80,470,'410');dim(80,470,80,530,'60');
-dim(375,173.5,375,353.5,'180');
-dim(393,147,407,147,'14');
-dim(360,173.5,360,233.5,'60');dim(360,233.5,360,293.5,'60 vetro');dim(360,293.5,360,353.5,'60');
-dim(295,50,415,50,'120');
-dim(250,353.5,250,393.5,'40');
-dim(145,SY0,145,SY1,'90');
-dim(CX1+AW,500,428.5,500,'35');
-hl(98,610,235,'h 210');
-hl(435,621,235,'h 210');
-hl(203,-12,250,'h 230');
-hl(-40,270,285,'h 270');
-hl(145,650,110,'h 200');
-hl(145,650,2,'da terra 10');
-hl(405,60,110,'h 200');
-hl(285,640,130,'70x128');
-hl(385,655,130,'h 200');
-hl(385,655,15,'da terra 30');
-hl(30,300,45,'base 90');
-hl(20,300,210,'pensili 150');
-hl(400,263,245,'h 230');
-hl(355,25,112,'TV 50"');
-hl(355,25,175,'mensola');
-hl(300,40,15,'da terra 30');
-hl(278,438,90,'divano h 70');
-hl(TX,TY,95,'tavolo 120x90 (180)');
-hl(110,610,180,'battente');
-hl(425,621,180,'scorrevole');
+function dim(x1,y1,x2,y2,z){z=z||2;return mline(new THREE.Vector3(x1,z,-y1),new THREE.Vector3(x2,z,-y2));}
+function vdim(x,y,z0,z1){return mline(new THREE.Vector3(x,z0,-y),new THREE.Vector3(x,z1,-y));}
+
+/* pianta: facciata e perimetro */
+dim(0,-30,125.5,-30);dim(125.5,-30,281.5,-30);dim(281.5,-30,428.5,-30);
+dim(0,-65,428.5,-65);
+dim(-30,0,-30,530);
+dim(0,500,105,500);
+dim(70,560,70,660);
+dim(105,710,428.5,710);
+dim(475,579.5,475,663);
+dim(485,173.5,485,579.5);dim(485,121,485,173.5);dim(485,0,485,121);
+dim(407,95,428.5,95);
+/* cucina */
+dim(80,0,80,60);dim(80,60,80,470);dim(80,470,80,530);
+dim(0,300,60,300,90);
+dim(0,320,35,320,150);
+vdim(70,300,0,90);vdim(40,300,0,150);vdim(40,320,150,270);vdim(60,20,0,270);
+/* divano */
+dim(CX0-AW,SY1+20,CX1+AW,SY1+20);
+dim(CX1+AW+15,SY0,CX1+AW+15,SY1);
+vdim(CX0+10,SY1,0,70);
+dim(60,440,CX0-AW,440);
+/* tavolo */
+tDim=dim(TX-62,TY-60,TX-62,TY+60);
+dim(TX-45,TY-68,TX+45,TY-68,77);
+vdim(TX+45,TY-60,0,77);
+/* mobile TV, TV, mensola */
+dim(295,40,415,40,60);
+vdim(290,16,0,30);vdim(290,16,30,60);
+vdim(tx0-10,10,0,80);vdim(tx0-10,10,80,80+th2);
+dim(tx0,10,tx0+tw,10,80+th2);
+dim(305,25,405,25,158);
+vdim(300,10,0,155);
+/* mobile specchio */
+dim(200,640,370,640,230);
+dim(250,660,320,660,66);
+vdim(255,660,66,194);
+vdim(195,650,0,230);
+vdim(195,650,0,30);
+/* altezze aperture e parete */
+vdim(-30,-30,0,270);
+vdim(125.5,-20,0,230);
+vdim(90,610,0,210);
+vdim(445,621,0,210);
+vdim(407,121,0,230);
+
+var mOn=false;
+document.getElementById('bM').onclick=function(){mOn=!mOn;mG.visible=mOn;this.textContent=mOn?'Nascondi misure':'Mostra misure';render();};
+updateTable();
 
 /* ---------- camera e interazione ---------- */
 var tgt=new THREE.Vector3(215,110,-330);
