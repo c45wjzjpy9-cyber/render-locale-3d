@@ -18,10 +18,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div id="bar">
 <button id="b1">Prospettiva</button><button id="b2">Dall'alto</button><button id="b3">Frontale</button><button id="b4">Da dietro</button>
 <button id="b5">Cucina</button><button id="b6">Muro 321</button><button id="b7">Pilastro</button><button id="b8">TV</button><button id="b9">Divano</button>
-<button id="bL">Allunga sinistra</button><button id="bR">Allunga destra</button>
+<button id="bL">Recliner sinistra</button><button id="bR">Recliner destra</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<div id="info">Lunghezza divano: <b id="len">230</b> cm &nbsp;·&nbsp; clicca sui lati del divano (braccioli) per allungarli o accorciarli</div>
+<div id="info">Divano 230 cm di larghezza &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tocca un bracciolo (o i pulsanti) per aprire/chiudere il recliner in avanti</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -152,13 +152,15 @@ box(tx0+0.8,5,tx0+tw-0.8,5.4,80.8,80+th2-0.8,tvs,false);
 box(305,0,405,20,155,158,ivory);
 box(305,0,405,1.5,158,166,ivory);
 
-/* ---------- DIVANO (spostato indietro di 40 cm verso lo specchio) ---------- */
+/* ---------- DIVANO con recliner ai due lati (si aprono in avanti, in lunghezza) ---------- */
 var sofaM=new THREE.MeshLambertMaterial({color:0x8f8a84});
 var sofaL=new THREE.MeshLambertMaterial({color:0xa39e97});
 var legM=new THREE.MeshLambertMaterial({color:0x2a2a2a});
 var SY0=393.5,SY1=483.5;
 var CX0=183.5,CX1=373.5;
 var AW=20;
+var CHW=60;
+var MAXW=60,MAXE=60;
 function ub(m,edges){
 var me=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),m);
 if(edges!==false){me.add(new THREE.LineSegments(new THREE.EdgesGeometry(me.geometry),lm));}
@@ -167,7 +169,7 @@ scene.add(me);return me;
 function setb(m,x0,y0,x1,y1,z0,z1){
 m.scale.set(Math.max(x1-x0,0.001),Math.max(z1-z0,0.001),Math.max(y1-y0,0.001));
 m.position.set((x0+x1)/2,(z0+z1)/2,-(y0+y1)/2);
-m.visible=(x1-x0)>0.5;
+m.visible=((x1-x0)>0.5)&&((y1-y0)>0.5);
 }
 box(CX0,SY0,CX1,SY1,8,38,sofaM);
 box(CX0,SY1-15.5,CX1,SY1,8,70,sofaM);
@@ -175,28 +177,28 @@ box(CX0,SY0,CX1,SY1-28,38,50,sofaL);
 var cw3=(CX1-CX0)/3;
 for(var c=0;c<3;c++){box(CX0+c*cw3+0.5,SY1-28,CX0+(c+1)*cw3-0.5,SY1-15.5,38,68,sofaL);}
 function makeSide(){
-return {arm:ub(sofaM),base:ub(sofaM),back:ub(sofaM),seat:ub(sofaL),bc:ub(sofaL),l1:ub(legM,false),l2:ub(legM,false)};
+return {arm:ub(sofaM),base:ub(sofaM),seat:ub(sofaL),l1:ub(legM,false),l2:ub(legM,false),l3:ub(legM,false)};
 }
 var W=makeSide(),E=makeSide();
-var MAXW=40,MAXE=30;
 var cw=0,ce=0,tw_=0,te_=0;
 function updateSofa(){
-setb(W.arm,CX0-AW-cw,SY0,CX0-cw,SY1,8,60);
-setb(W.base,CX0-cw,SY0,CX0,SY1,8,38);
-setb(W.back,CX0-cw,SY1-15.5,CX0,SY1,8,70);
-setb(W.seat,CX0-cw,SY0,CX0,SY1-28,38,50);
-setb(W.bc,CX0-cw,SY1-28,CX0,SY1-15.5,38,68);
-setb(W.l1,CX0-AW-cw+4,SY0+4,CX0-AW-cw+8,SY0+8,0,8);
-setb(W.l2,CX0-AW-cw+4,SY1-8,CX0-AW-cw+8,SY1-4,0,8);
-setb(E.arm,CX1+ce,SY0,CX1+AW+ce,SY1,8,60);
-setb(E.base,CX1,SY0,CX1+ce,SY1,8,38);
-setb(E.back,CX1,SY1-15.5,CX1+ce,SY1,8,70);
-setb(E.seat,CX1,SY0,CX1+ce,SY1-28,38,50);
-setb(E.bc,CX1,SY1-28,CX1+ce,SY1-15.5,38,68);
-setb(E.l1,CX1+AW+ce-8,SY0+4,CX1+AW+ce-4,SY0+8,0,8);
-setb(E.l2,CX1+AW+ce-8,SY1-8,CX1+AW+ce-4,SY1-4,0,8);
-W.l1.visible=W.l2.visible=E.l1.visible=E.l2.visible=true;
-document.getElementById('len').textContent=Math.round(230+cw+ce);
+/* lato basso-x (W): bracciolo a CX0-AW..CX0, recliner CX0..CX0+CHW, si allunga verso la TV (y decrescente) */
+setb(W.arm,CX0-AW,SY0-cw,CX0,SY1,8,60);
+setb(W.base,CX0,SY0-cw,CX0+CHW,SY0,8,38);
+setb(W.seat,CX0,SY0-cw,CX0+CHW,SY0,38,50);
+setb(W.l1,CX0-AW+4,SY0-cw+4,CX0-AW+8,SY0-cw+8,0,8);
+setb(W.l2,CX0-AW+4,SY1-8,CX0-AW+8,SY1-4,0,8);
+setb(W.l3,CX0+CHW-8,SY0-cw+4,CX0+CHW-4,SY0-cw+8,0,8);
+W.l3.visible=cw>0.5;
+setb(E.arm,CX1,SY0-ce,CX1+AW,SY1,8,60);
+setb(E.base,CX1-CHW,SY0-ce,CX1,SY0,8,38);
+setb(E.seat,CX1-CHW,SY0-ce,CX1,SY0,38,50);
+setb(E.l1,CX1+AW-8,SY0-ce+4,CX1+AW-4,SY0-ce+8,0,8);
+setb(E.l2,CX1+AW-8,SY1-8,CX1+AW-4,SY1-4,0,8);
+setb(E.l3,CX1-CHW+4,SY0-ce+4,CX1-CHW+8,SY0-ce+8,0,8);
+E.l3.visible=ce>0.5;
+var t=[];if(cw>0.5)t.push('sinistra +'+Math.round(cw)+' cm');if(ce>0.5)t.push('destra +'+Math.round(ce)+' cm');
+document.getElementById('len').textContent=t.length?t.join(' / '):'nessuno';
 }
 var running=false;
 function tick(){
@@ -300,7 +302,7 @@ renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();render()
 }
 window.addEventListener('resize',resize);
 var ray=new THREE.Raycaster(),mv=new THREE.Vector2();
-var wMeshes=[W.arm,W.base,W.back,W.seat,W.bc],eMeshes=[E.arm,E.base,E.back,E.seat,E.bc];
+var wMeshes=[W.arm,W.base,W.seat],eMeshes=[E.arm,E.base,E.seat];
 function pick(cx,cy){
 var rc=cv.getBoundingClientRect();
 mv.x=((cx-rc.left)/rc.width)*2-1;mv.y=-((cy-rc.top)/rc.height)*2+1;
