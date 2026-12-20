@@ -19,10 +19,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <button id="b1">Prospettiva</button><button id="b2">Dall'alto</button><button id="b3">Frontale</button><button id="b4">Da dietro</button>
 <button id="b5">Cucina</button><button id="b6">Muro 321</button><button id="b7">Pilastro</button><button id="b8">TV</button><button id="b9">Divano</button>
 <button id="bL">Recliner sinistra</button><button id="bR">Recliner destra</button>
-<button id="bD">Apri porta battente</button><button id="bS">Apri porta scorrevole</button>
+<button id="bD">Apri porta battente</button><button id="bS">Apri porta scorrevole</button><button id="bF">Apri porta finestra</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<div id="info">Divano 230 cm di larghezza &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tocca un bracciolo (o i pulsanti) per aprire/chiudere il recliner in avanti</div>
+<div id="info">Divano 230 cm di larghezza &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tocca un bracciolo, una porta o la porta finestra per aprirli/chiuderli</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -63,9 +63,9 @@ box(125.5,-T,281.5,0,230,270);
 var glass=new THREE.MeshLambertMaterial({color:0x7fb6e6,transparent:true,opacity:0.35,side:THREE.DoubleSide});
 var frame=new THREE.MeshLambertMaterial({color:0x444444});
 var doorIv=new THREE.MeshLambertMaterial({color:0xf2ead2});
+function steel0(){return new THREE.MeshLambertMaterial({color:0xbfc3c8});}
 
 /* ---------- PORTE AVORIO ---------- */
-/* battente 100 cm (parete x=105, y 560..660): si apre verso l'interno, cerniera a y=660 */
 var doorPivot=new THREE.Group();
 doorPivot.position.set(105,0,-660);
 scene.add(doorPivot);
@@ -74,31 +74,38 @@ var leaf=new THREE.Mesh(leafG,doorIv);
 leaf.position.set(-2,105,50);
 leaf.add(new THREE.LineSegments(new THREE.EdgesGeometry(leafG),lm));
 doorPivot.add(leaf);
-var hG=new THREE.BoxGeometry(2,3,10);
-var handle=new THREE.Mesh(hG,steel0());
-function steel0(){return new THREE.MeshLambertMaterial({color:0xbfc3c8});}
+var handle=new THREE.Mesh(new THREE.BoxGeometry(2,3,10),steel0());
 handle.position.set(2.5,100,90);
 leaf.add(handle);
-/* scorrevole 80 cm (parete x=428.5, y 579.5..663): scorre lungo la parete verso y decrescente */
 var slG=new THREE.BoxGeometry(4,210,83.5);
 var slideLeaf=new THREE.Mesh(slG,doorIv);
 slideLeaf.add(new THREE.LineSegments(new THREE.EdgesGeometry(slG),lm));
 var slh=new THREE.Mesh(new THREE.BoxGeometry(2,10,3),steel0());slh.position.set(-2.5,100,-30);slideLeaf.add(slh);
 scene.add(slideLeaf);
-var dA=0,dAt=0,sl=0,slt=0;
+
+/* ---------- PORTA FINESTRA 156: due ante che si aprono verso l'interno ---------- */
+function winLeaf(px,dir){
+var g=new THREE.Group();
+g.position.set(px,0,4);
+function p(w,h,d,x,y,m){var me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x*dir,y,0);g.add(me);return me;}
+p(76,222,1.5,38,115,glass);
+p(78,4,4,39,2,frame);
+p(78,4,4,39,228,frame);
+p(4,230,4,2,115,frame);
+p(4,230,4,76,115,frame);
+var hd=p(3,16,3,70,110,steel0());
+scene.add(g);
+return g;
+}
+var winL=winLeaf(125.5,1),winR=winLeaf(281.5,-1);
+var dA=0,dAt=0,sl=0,slt=0,wA=0,wAt=0;
 function applyDoors(){
 doorPivot.rotation.y=dA*Math.PI/180;
 slideLeaf.position.set(426.5,105,-621.25+sl);
+winL.rotation.y=wA*Math.PI/180;
+winR.rotation.y=-wA*Math.PI/180;
 }
 applyDoors();
-
-/* vetrata */
-box(125.5,-8,281.5,-5,0,230,glass,false);
-box(201,-9,206,-4,0,230,frame,false);
-box(125.5,-9,281.5,-4,226,230,frame,false);
-box(125.5,-9,281.5,-4,0,4,frame,false);
-box(125.5,-9,130.5,-4,0,230,frame,false);
-box(276.5,-9,281.5,-4,0,230,frame,false);
 var rad=new THREE.MeshLambertMaterial({color:0xf4f4f1});
 for(var k=0;k<8;k++){box(125+k*5,663,125+k*5+5,673,10,210,rad);}
 for(var j=0;j<8;j++){box(418.5,81+j*5,428.5,81+j*5+5,10,210,rad);}
@@ -210,7 +217,7 @@ scene.add(g);
 }
 chair(0);chair(Math.PI/2);chair(Math.PI);chair(3*Math.PI/2);
 
-/* ---------- DIVANO con recliner ai due lati: il bracciolo resta fermo, si allunga solo la seduta ---------- */
+/* ---------- DIVANO con recliner: il bracciolo resta fermo, si allunga solo la seduta ---------- */
 var sofaM=new THREE.MeshLambertMaterial({color:0x8f8a84});
 var sofaL=new THREE.MeshLambertMaterial({color:0xa39e97});
 var legM=new THREE.MeshLambertMaterial({color:0x2a2a2a});
@@ -260,19 +267,21 @@ document.getElementById('len').textContent=t.length?t.join(' / '):'nessuno';
 var running=false;
 function tick(){
 cw+=(tw_-cw)*0.2;ce+=(te_-ce)*0.2;
-dA+=(dAt-dA)*0.15;sl+=(slt-sl)*0.15;
+dA+=(dAt-dA)*0.15;sl+=(slt-sl)*0.15;wA+=(wAt-wA)*0.15;
 if(Math.abs(tw_-cw)<0.1)cw=tw_;
 if(Math.abs(te_-ce)<0.1)ce=te_;
 if(Math.abs(dAt-dA)<0.3)dA=dAt;
 if(Math.abs(slt-sl)<0.3)sl=slt;
+if(Math.abs(wAt-wA)<0.3)wA=wAt;
 updateSofa();applyDoors();render();
-if(cw!==tw_||ce!==te_||dA!==dAt||sl!==slt){requestAnimationFrame(tick);}else{running=false;}
+if(cw!==tw_||ce!==te_||dA!==dAt||sl!==slt||wA!==wAt){requestAnimationFrame(tick);}else{running=false;}
 }
 function go(){if(!running){running=true;requestAnimationFrame(tick);}}
 function togW(){tw_=(tw_===0)?MAXW:0;go();}
 function togE(){te_=(te_===0)?MAXE:0;go();}
 function togD(){dAt=(dAt===0)?85:0;document.getElementById('bD').textContent=dAt?'Chiudi porta battente':'Apri porta battente';go();}
 function togS(){slt=(slt===0)?80:0;document.getElementById('bS').textContent=slt?'Chiudi porta scorrevole':'Apri porta scorrevole';go();}
+function togF(){wAt=(wAt===0)?85:0;document.getElementById('bF').textContent=wAt?'Chiudi porta finestra':'Apri porta finestra';go();}
 updateSofa();
 
 /* ---------- pavimento ---------- */
@@ -368,14 +377,23 @@ renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();render()
 window.addEventListener('resize',resize);
 var ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 var wMeshes=[W.arm,W.base,W.seat],eMeshes=[E.arm,E.base,E.seat];
+function under(o,root){while(o){if(o===root)return true;o=o.parent;}return false;}
 function pick(cx,cy){
 var rc=cv.getBoundingClientRect();
 mv.x=((cx-rc.left)/rc.width)*2-1;mv.y=-((cy-rc.top)/rc.height)*2+1;
 ray.setFromCamera(mv,cam);
-var hits=ray.intersectObjects(wMeshes.concat(eMeshes).filter(function(m){return m.visible;}),false);
-if(!hits.length)return;
-var o=hits[0].object;
-if(wMeshes.indexOf(o)>-1)togW();else togE();
+var sofaList=wMeshes.concat(eMeshes).filter(function(m){return m.visible;});
+var all=sofaList.concat([leaf,slideLeaf,winL,winR]);
+var hits=ray.intersectObjects(all,true);
+for(var i=0;i<hits.length;i++){
+var o=hits[i].object;
+if(under(o,leaf)){togD();return;}
+if(under(o,slideLeaf)){togS();return;}
+if(under(o,winL)||under(o,winR)){togF();return;}
+var k;
+for(k=0;k<wMeshes.length;k++){if(under(o,wMeshes[k])){togW();return;}}
+for(k=0;k<eMeshes.length;k++){if(under(o,eMeshes[k])){togE();return;}}
+}
 }
 var lx=0,ly=0,sx=0,sy=0,pd={},lastD=0,moved=0;
 cv.addEventListener('pointerdown',function(e){pd[e.pointerId]=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);lx=sx=e.clientX;ly=sy=e.clientY;moved=0;});
@@ -409,6 +427,7 @@ document.getElementById('bL').onclick=togE;
 document.getElementById('bR').onclick=togW;
 document.getElementById('bD').onclick=togD;
 document.getElementById('bS').onclick=togS;
+document.getElementById('bF').onclick=togF;
 resize();
 })();
 </script>
