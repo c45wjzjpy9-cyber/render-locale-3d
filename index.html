@@ -24,7 +24,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <button id="bM">Misure</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca porte, porta finestra, divano e tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 18</i></div>
+<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca porte, porta finestra, divano e tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 19</i></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -138,23 +138,24 @@ var ledW=new THREE.MeshBasicMaterial({color:0xfff2cc});
 
 /* ---------- CUCINA ---------- */
 var B=[60,131,232,328,416,470];
+/* lavello: sola vasca, y 154..210 (56 cm), x 10..50 (40 cm), profonda 20 cm */
+var SA=154,SB=210,SC=(SA+SB)/2;
 box(0,0,60,60,0,270,white);
 box(58,0,60,60,0,216,white);
 box(58,0,60,60,216,270,white);
 box(0,470,60,530,0,270,white);
 box(5,60,55,470,0,10,plinth,false);
 
-/* corpo dei basi: tagliato sotto il lavello (vasca y 142..192 profonda 20, scolapiatti y 192..222) */
-box(0,60,58,142,10,86,white,false);
-box(0,142,58,192,10,70,white,false);
-box(0,192,58,222,10,86,white,false);
-box(0,222,58,470,10,86,white,false);
+/* corpo dei basi: tagliato sotto la vasca */
+box(0,60,58,SA,10,86,white,false);
+box(0,SA,58,SB,10,70,white,false);
+box(0,SB,58,470,10,86,white,false);
 
-/* piano in marmo con apertura per il lavello (x 10..50, y 142..222) */
-box(0,60,62,142,86,90,marble);
-box(0,222,62,470,86,90,marble);
-box(0,142,10,222,86,90,marble);
-box(50,142,62,222,86,90,marble);
+/* piano in marmo con apertura per la vasca */
+box(0,60,62,SA,86,90,marble);
+box(0,SB,62,470,86,90,marble);
+box(0,SA,10,SB,86,90,marble);
+box(50,SA,62,SB,86,90,marble);
 
 /* alzatina */
 box(0,60,1,470,90,150,white,false);
@@ -175,30 +176,24 @@ box(58,a,60,b,10,86,white);
 }
 box(58,a,60,b,216,270,white);
 box(60,a+10,61,b-10,217.5,219.5,steel,false);
-/* ante beige: divise per campata e dalla linea orizzontale a 183 cm */
 box(33,a,35,b,150,182.7,cream);
 box(33,a,35,b,183.3,216,cream);
 }
 
-/* LAVELLO incassato: vasca + scolapiatti in acciaio */
-box(10,142,50,192,70,71.5,steelP,false);
-box(10,142,50,143.5,70,90,steelP,false);
-box(10,190.5,50,192,70,88,steelP,false);
-box(10,142,11.5,192,70,90,steelP,false);
-box(48.5,142,50,192,70,90,steelP,false);
+/* VASCA in acciaio */
+box(10,SA,50,SB,70,71.5,steelP,false);
+box(10,SA,50,SA+1.5,70,90,steelP,false);
+box(10,SB-1.5,50,SB,70,90,steelP,false);
+box(10,SA,11.5,SB,70,90,steelP,false);
+box(48.5,SA,50,SB,70,90,steelP,false);
 (function(){
 var dr=new THREE.Mesh(new THREE.CylinderGeometry(4,4,0.6,20),dark);
-dr.position.set(30,71.8,-167);scene.add(dr);
+dr.position.set(30,71.8,-SC);scene.add(dr);
 })();
-box(10,192,50,222,87,88.5,steelP,false);
-for(var g=0;g<6;g++){box(14+g*6,193,15.5+g*6,221,88.5,88.9,dark,false);}
-box(10,192,11.5,222,86,90,steelP,false);
-box(48.5,192,50,222,86,90,steelP,false);
-box(10,220.5,50,222,86,90,steelP,false);
 
 /* rubinetto a collo di cigno */
 (function(){
-var fy=167;
+var fy=SC;
 var pts=[[5,94],[5,112],[7,123],[14,128],[22,125],[26,117],[27,106]].map(function(p){return new THREE.Vector3(p[0],p[1],-fy);});
 var tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,1.4,8,false),steelP);
 scene.add(tube);
@@ -488,10 +483,10 @@ dim(0,300,60,300,90);
 dim(0,320,35,320,150);
 dim(0,340,60,340,270);
 vdim(70,300,0,90);vdim(40,300,0,150);vdim(40,320,150,216);vdim(40,340,216,270);vdim(60,20,0,270);
-dim(10,232,50,232,91);
-dim(2,142,2,222,91);
-dim(10,167,50,167,72);
-vdim(30,150,70,90);
+/* vasca */
+dim(10,SB+12,50,SB+12,91);
+dim(2,SA,2,SB,91);
+vdim(30,SA+8,70,90);
 dim(CX0-AW,SY1+20,CX1+AW,SY1+20);
 dim(CX1+AW+15,SY0,CX1+AW+15,SY1);
 vdim(CX0+10,SY1,0,70);
