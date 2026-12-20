@@ -24,7 +24,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <button id="bM">Misure</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca porte, porta finestra, divano e tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 17</i></div>
+<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca porte, porta finestra, divano e tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 18</i></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -175,10 +175,10 @@ box(58,a,60,b,10,86,white);
 }
 box(58,a,60,b,216,270,white);
 box(60,a+10,61,b-10,217.5,219.5,steel,false);
+/* ante beige: divise per campata e dalla linea orizzontale a 183 cm */
+box(33,a,35,b,150,182.7,cream);
+box(33,a,35,b,183.3,216,cream);
 }
-/* fronti beige: un'unica fascia divisa da una sola linea orizzontale a 183 cm */
-box(33,60.3,35,469.7,150,182.7,cream);
-box(33,60.3,35,469.7,183.3,216,cream);
 
 /* LAVELLO incassato: vasca + scolapiatti in acciaio */
 box(10,142,50,192,70,71.5,steelP,false);
@@ -488,7 +488,6 @@ dim(0,300,60,300,90);
 dim(0,320,35,320,150);
 dim(0,340,60,340,270);
 vdim(70,300,0,90);vdim(40,300,0,150);vdim(40,320,150,216);vdim(40,340,216,270);vdim(60,20,0,270);
-/* lavello */
 dim(10,232,50,232,91);
 dim(2,142,2,222,91);
 dim(10,167,50,167,72);
