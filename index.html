@@ -10,6 +10,7 @@ body{margin:0;font-family:system-ui,sans-serif;background:#f4f4f2;color:#222}
 @media (prefers-color-scheme:dark){body{background:#1c1c1e;color:#eee}}
 #bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px}
 button{padding:8px 12px;border-radius:8px;border:1px solid #999;background:transparent;color:inherit;font-size:14px;cursor:pointer}
+button:disabled{opacity:.4}
 #wrap{width:100%;height:70vh}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #info{padding:10px 12px;font-size:15px}
@@ -21,11 +22,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <button id="b5">Cucina</button><button id="b6">Muro 321</button><button id="b7">Pilastro</button><button id="b8">TV</button><button id="b9">Divano</button>
 <button id="bL">Recliner sinistra</button><button id="bR">Recliner destra</button>
 <button id="bD">Apri porta battente</button><button id="bS">Apri porta scorrevole</button><button id="bF">Apri porta finestra</button>
-<button id="bT">Allunga tavolo a 180</button>
+<button id="bQ">Tavolo rotondo Ø120</button><button id="bT">Allunga tavolo a 180</button>
 <button id="bM">Mostra misure</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca divano, porte, porta finestra o tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 10</i></div>
+<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca divano, porte, porta finestra per aprirli; tocca il tavolo per passare da rettangolare a rotondo &nbsp;·&nbsp; <i>versione 11</i></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -124,7 +125,6 @@ for(var k=0;k<8;k++){box(125+k*5,663,125+k*5+5,673,10,210,rad);}
 for(var j=0;j<8;j++){box(418.5,81+j*5,428.5,81+j*5+5,10,210,rad);}
 var oak=new THREE.MeshLambertMaterial({color:0xc8a574});
 var D=35;
-/* mobile che incornicia lo specchio (parete tra le due porte): beige #E0CCB1, specchio bronzo */
 box(200,673-D,250,673,30,230,beige);
 box(320,673-D,370,673,30,230,beige);
 box(250,673-D,320,673,30,66,beige);
@@ -182,7 +182,6 @@ box(410,Y0+60,425,Y0+120,76,78,oak,false);
 box(410,Y0+60,425,Y0+120,152,154,oak,false);
 box(393,Y0+0.3,397,Y0+59.7,0,230,white);
 box(393,Y0+120.3,397,Y0+179.7,0,230,white);
-/* anta centrale del mobile da 180: specchio bronzo */
 box(394,Y0+60.3,396,Y0+119.7,2,228,bronzeMirror,false);
 box(393,Y0+60.3,397,Y0+64,0,230,frame,false);
 box(393,Y0+116,397,Y0+119.7,0,230,frame,false);
@@ -191,7 +190,6 @@ box(393,Y0+60.3,397,Y0+119.7,226,230,frame,false);
 var led=new THREE.MeshBasicMaterial({color:0x4fc3ff});
 var tvf=new THREE.MeshLambertMaterial({color:0xb5b8bc});
 var tvs=new THREE.MeshLambertMaterial({color:0x050506});
-/* mobile TV e mensola: beige #E0CCB1 */
 box(295,0,415,33,30,60,beige);
 box(295.3,33,414.7,35.1,30.3,59.7,beige);
 box(297,34.8,413,35.5,58.5,59,led,false);
@@ -201,17 +199,18 @@ box(tx0+0.8,5,tx0+tw-0.8,5.4,80.8,80+th2-0.8,tvs,false);
 box(305,0,405,20,155,158,beige);
 box(305,0,405,1.5,158,166,beige);
 
-/* ---------- TAVOLO RETTANGOLARE 120 x 90 allungabile a 180, sedie infilate sotto ---------- */
+/* ---------- TAVOLO: rettangolare 120 x 90 (allungabile a 180) oppure rotondo Ø120; sedie infilate sotto ---------- */
 var TX=225,TY=190;
 var tabM=new THREE.MeshLambertMaterial({color:0xe9dcc3});
 var tabM2=new THREE.MeshLambertMaterial({color:0xefe4cd});
 var chM=new THREE.MeshLambertMaterial({color:0xd8c5a2});
 var tableG=new THREE.Group();
 scene.add(tableG);
+var rectParts=[];
 function tpart(w,h,d,x,y,z,m){
 var geo=new THREE.BoxGeometry(w,h,d);
 var me=new THREE.Mesh(geo,m);me.position.set(x,y,z);
-me.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),lm));tableG.add(me);return me;
+me.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),lm));tableG.add(me);rectParts.push(me);return me;
 }
 tpart(90,4,120,TX,75,-TY,tabM);
 var fl1=tpart(90,3,30,TX,73.5,-TY,tabM2);
@@ -220,8 +219,19 @@ tpart(5,73,5,TX-38,36.5,-(TY-50),tabM);
 tpart(5,73,5,TX+38,36.5,-(TY-50),tabM);
 tpart(5,73,5,TX-38,36.5,-(TY+50),tabM);
 tpart(5,73,5,TX+38,36.5,-(TY+50),tabM);
+var roundG=new THREE.Group();
+tableG.add(roundG);
+(function(){
+var tg=new THREE.CylinderGeometry(60,60,4,48);
+var top=new THREE.Mesh(tg,tabM);top.position.set(TX,75,-TY);
+top.add(new THREE.LineSegments(new THREE.EdgesGeometry(tg,30),lm));roundG.add(top);
+var leg=new THREE.Mesh(new THREE.CylinderGeometry(6,10,73,20),tabM);leg.position.set(TX,36.5,-TY);roundG.add(leg);
+var foot=new THREE.Mesh(new THREE.CylinderGeometry(30,30,2,32),tabM);foot.position.set(TX,1,-TY);roundG.add(foot);
+})();
+roundG.visible=false;
+var round=false;
 var tE=0,tEt=0;
-var tDim=null;
+var tDim=null,tWid=null,tHt=null,rDim=null;
 function chair(x,y,phi){
 var g=new THREE.Group();
 function part(w,h,d,px,py,pz){
@@ -239,16 +249,31 @@ scene.add(g);
 return g;
 }
 var chR1=chair(TX+24,TY+28,0),chR2=chair(TX+24,TY-28,0),chL1=chair(TX-24,TY+28,Math.PI),chL2=chair(TX-24,TY-28,Math.PI);
+function vis(d,v){if(d){d.line.visible=v;d.label.visible=v;}}
 function updateTable(){
+rectParts.forEach(function(m){m.visible=!round;});
+fl1.visible=fl2.visible=(!round)&&tE>0.5;
+roundG.visible=round;
+if(round){
+var rr=38;
+chR1.position.set(TX+rr,0,-TY);chR1.rotation.y=0;
+chL1.position.set(TX-rr,0,-TY);chL1.rotation.y=Math.PI;
+chL2.position.set(TX,0,-(TY+rr));chL2.rotation.y=Math.PI/2;
+chR2.position.set(TX,0,-(TY-rr));chR2.rotation.y=3*Math.PI/2;
+document.getElementById('tl').textContent='rotondo Ø 120';
+}else{
 fl1.position.z=-(TY+45+tE);fl2.position.z=-(TY-45-tE);
-fl1.visible=fl2.visible=tE>0.5;
 var o=28+tE*0.6;
-chR1.position.z=-(TY+o);chL1.position.z=-(TY+o);
-chR2.position.z=-(TY-o);chL2.position.z=-(TY-o);
+chR1.position.set(TX+24,0,-(TY+o));chR1.rotation.y=0;
+chL1.position.set(TX-24,0,-(TY+o));chL1.rotation.y=Math.PI;
+chR2.position.set(TX+24,0,-(TY-o));chR2.rotation.y=0;
+chL2.position.set(TX-24,0,-(TY-o));chL2.rotation.y=Math.PI;
 document.getElementById('tl').textContent=Math.round(120+2*tE)+' x 90';
+}
 if(tDim){
 tDim.line.geometry.setFromPoints([new THREE.Vector3(TX-62,2,-(TY-60-tE)),new THREE.Vector3(TX-62,2,-(TY+60+tE))]);
 tDim.label.userData.set(fmt(120+2*tE));
+vis(tDim,!round);vis(tWid,!round);vis(rDim,round);
 }
 }
 
@@ -318,7 +343,14 @@ function togE(){te_=(te_===0)?MAXE:0;go();}
 function togD(){dAt=(dAt===0)?85:0;document.getElementById('bD').textContent=dAt?'Chiudi porta battente':'Apri porta battente';go();}
 function togS(){slt=(slt===0)?80:0;document.getElementById('bS').textContent=slt?'Chiudi porta scorrevole':'Apri porta scorrevole';go();}
 function togF(){wAt=(wAt===0)?85:0;document.getElementById('bF').textContent=wAt?'Chiudi porta finestra':'Apri porta finestra';go();}
-function togT(){tEt=(tEt===0)?30:0;document.getElementById('bT').textContent=tEt?'Accorcia tavolo a 120':'Allunga tavolo a 180';go();}
+function togT(){if(round)return;tEt=(tEt===0)?30:0;document.getElementById('bT').textContent=tEt?'Accorcia tavolo a 120':'Allunga tavolo a 180';go();}
+function togQ(){
+round=!round;
+if(round){tEt=0;tE=0;document.getElementById('bT').textContent='Allunga tavolo a 180';}
+document.getElementById('bT').disabled=round;
+document.getElementById('bQ').textContent=round?'Tavolo rettangolare 120x90':'Tavolo rotondo Ø120';
+go();
+}
 updateSofa();
 
 /* ---------- pavimento ---------- */
@@ -337,7 +369,7 @@ rect(428.5,579.5,441.5,663);
 rect(428.5,173.5,441.5,579.5);
 var gr=new THREE.GridHelper(1400,28,0x999999,0xcccccc);gr.position.set(215,-0.5,-330);gr.material.transparent=true;gr.material.opacity=0.4;scene.add(gr);
 
-/* ---------- MISURE (opzionali): il valore è sempre calcolato dalle coordinate, mai scritto a mano ---------- */
+/* ---------- MISURE (opzionali): valori calcolati dalle coordinate ---------- */
 var mG=new THREE.Group();mG.visible=false;scene.add(mG);
 var lmat=new THREE.LineBasicMaterial({color:0x185FA5});
 function fmt(n){return String(Math.round(n*10)/10).replace('.',',');}
@@ -384,8 +416,9 @@ dim(CX1+AW+15,SY0,CX1+AW+15,SY1);
 vdim(CX0+10,SY1,0,70);
 dim(60,440,CX0-AW,440);
 tDim=dim(TX-62,TY-60,TX-62,TY+60);
-dim(TX-45,TY-68,TX+45,TY-68,77);
-vdim(TX+45,TY-60,0,77);
+tWid=dim(TX-45,TY-68,TX+45,TY-68,77);
+rDim=dim(TX-60,TY-70,TX+60,TY-70,77);
+tHt=vdim(TX+45,TY-60,0,77);
 dim(295,40,415,40,60);
 vdim(290,16,0,30);vdim(290,16,30,60);
 vdim(tx0-10,10,0,80);vdim(tx0-10,10,80,80+th2);
@@ -431,10 +464,11 @@ var all=sofaList.concat([leaf,slideLeaf,winL,winR,tableG]);
 var hits=ray.intersectObjects(all,true);
 for(var i=0;i<hits.length;i++){
 var o=hits[i].object;
+if(!o.visible)continue;
 if(under(o,leaf)){togD();return;}
 if(under(o,slideLeaf)){togS();return;}
 if(under(o,winL)||under(o,winR)){togF();return;}
-if(under(o,tableG)){togT();return;}
+if(under(o,tableG)){var p=o.parent,vv=true;while(p){if(p.visible===false){vv=false;break;}p=p.parent;}if(vv){togQ();return;}else{continue;}}
 var k;
 for(k=0;k<wMeshes.length;k++){if(under(o,wMeshes[k])){togW();return;}}
 for(k=0;k<eMeshes.length;k++){if(under(o,eMeshes[k])){togE();return;}}
@@ -474,6 +508,7 @@ document.getElementById('bD').onclick=togD;
 document.getElementById('bS').onclick=togS;
 document.getElementById('bF').onclick=togF;
 document.getElementById('bT').onclick=togT;
+document.getElementById('bQ').onclick=togQ;
 resize();
 })();
 </script>
