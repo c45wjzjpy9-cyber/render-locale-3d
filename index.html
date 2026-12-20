@@ -26,7 +26,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <button id="bM">Mostra misure</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca divano, porte, porta finestra per aprirli; tocca il tavolo per passare da rettangolare a rotondo &nbsp;·&nbsp; <i>versione 12</i></div>
+<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca il tavolo per allungarlo/accorciarlo; usa il pulsante per renderlo rotondo &nbsp;·&nbsp; <i>versione 13</i></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -124,7 +124,6 @@ for(var k=0;k<8;k++){box(125+k*5,663,125+k*5+5,673,10,210,rad);}
 for(var j=0;j<8;j++){box(418.5,81+j*5,428.5,81+j*5+5,10,210,rad);}
 var oak=new THREE.MeshLambertMaterial({color:0xc8a574});
 var D=35;
-/* mobile specchio: beige, specchio in vetro bronzo (stesso materiale della porta scorrevole) */
 box(200,673-D,250,673,30,230,beige);
 box(320,673-D,370,673,30,230,beige);
 box(250,673-D,320,673,30,66,beige);
@@ -182,7 +181,6 @@ box(410,Y0+60,425,Y0+120,76,78,oak,false);
 box(410,Y0+60,425,Y0+120,152,154,oak,false);
 box(393,Y0+0.3,397,Y0+59.7,0,230,white);
 box(393,Y0+120.3,397,Y0+179.7,0,230,white);
-/* anta centrale del mobile da 180: vetro bronzo come la porta scorrevole */
 box(394,Y0+60.3,396,Y0+119.7,2,228,bronzeGlass,false);
 box(393,Y0+60.3,397,Y0+64,0,230,frame,false);
 box(393,Y0+116,397,Y0+119.7,0,230,frame,false);
@@ -200,7 +198,7 @@ box(tx0+0.8,5,tx0+tw-0.8,5.4,80.8,80+th2-0.8,tvs,false);
 box(305,0,405,20,155,158,beige);
 box(305,0,405,1.5,158,166,beige);
 
-/* ---------- TAVOLO: rettangolare 120 x 90 (allungabile a 180) oppure rotondo Ø120; sedie infilate sotto ---------- */
+/* ---------- TAVOLO: rettangolare 120 x 90 (tocco = allunga a 180 / accorcia) oppure rotondo Ø120 (pulsante); le sedie restano ferme ---------- */
 var TX=225,TY=190;
 var tabM=new THREE.MeshLambertMaterial({color:0xe9dcc3});
 var tabM2=new THREE.MeshLambertMaterial({color:0xefe4cd});
@@ -264,11 +262,10 @@ chR2.position.set(TX,0,-(TY-rr));chR2.rotation.y=3*Math.PI/2;
 document.getElementById('tl').textContent='rotondo Ø 120';
 }else{
 fl1.position.z=-(TY+45+tE);fl2.position.z=-(TY-45-tE);
-var o=28+tE*0.6;
-chR1.position.set(TX+24,0,-(TY+o));chR1.rotation.y=0;
-chL1.position.set(TX-24,0,-(TY+o));chL1.rotation.y=Math.PI;
-chR2.position.set(TX+24,0,-(TY-o));chR2.rotation.y=0;
-chL2.position.set(TX-24,0,-(TY-o));chL2.rotation.y=Math.PI;
+chR1.position.set(TX+24,0,-(TY+28));chR1.rotation.y=0;
+chL1.position.set(TX-24,0,-(TY+28));chL1.rotation.y=Math.PI;
+chR2.position.set(TX+24,0,-(TY-28));chR2.rotation.y=0;
+chL2.position.set(TX-24,0,-(TY-28));chL2.rotation.y=Math.PI;
 document.getElementById('tl').textContent=Math.round(120+2*tE)+' x 90';
 }
 if(tDim){
@@ -354,7 +351,7 @@ go();
 }
 updateSofa();
 
-/* ---------- LAMPADA AD ARCO: parte subito dietro al divano, lato porta scorrevole, e si protende sopra il divano ---------- */
+/* ---------- LAMPADA AD ARCO ---------- */
 var BX=412.5,BY=510;
 var SX=212,SYL=440;
 var HH=175,BASEH=65;
@@ -464,7 +461,6 @@ vdim(125.5,-20,0,230);
 vdim(90,610,0,210);
 vdim(445,621,0,210);
 vdim(407,121,0,230);
-/* lampada */
 vdim(BX,BY+30,0,BASEH);
 vdim(BX+20,BY,0,BASEH+HH);
 dim(BX,BY,SX,SYL,2);
@@ -502,7 +498,7 @@ if(!o.visible)continue;
 if(under(o,leaf)){togD();return;}
 if(under(o,slideLeaf)){togS();return;}
 if(under(o,winL)||under(o,winR)){togF();return;}
-if(under(o,tableG)){var p=o.parent,vv=true;while(p){if(p.visible===false){vv=false;break;}p=p.parent;}if(vv){togQ();return;}else{continue;}}
+if(under(o,tableG)){var p=o.parent,vv=true;while(p){if(p.visible===false){vv=false;break;}p=p.parent;}if(vv){togT();return;}else{continue;}}
 var k;
 for(k=0;k<wMeshes.length;k++){if(under(o,wMeshes[k])){togW();return;}}
 for(k=0;k<eMeshes.length;k++){if(under(o,eMeshes[k])){togE();return;}}
