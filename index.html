@@ -20,9 +20,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <button id="b5">Cucina</button><button id="b6">Muro 321</button><button id="b7">Pilastro</button><button id="b8">TV</button><button id="b9">Divano</button>
 <button id="bL">Recliner sinistra</button><button id="bR">Recliner destra</button>
 <button id="bD">Apri porta battente</button><button id="bS">Apri porta scorrevole</button><button id="bF">Apri porta finestra</button>
+<button id="bT">Allunga tavolo a 180</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<div id="info">Divano 230 cm di larghezza &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tocca un bracciolo, una porta o la porta finestra per aprirli/chiuderli</div>
+<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca divano, porte, porta finestra o tavolo per aprirli/allungarli</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -83,7 +84,7 @@ slideLeaf.add(new THREE.LineSegments(new THREE.EdgesGeometry(slG),lm));
 var slh=new THREE.Mesh(new THREE.BoxGeometry(2,10,3),steel0());slh.position.set(-2.5,100,-30);slideLeaf.add(slh);
 scene.add(slideLeaf);
 
-/* ---------- PORTA FINESTRA 156: due ante che si aprono verso l'interno ---------- */
+/* ---------- PORTA FINESTRA 156: due ante verso l'interno ---------- */
 function winLeaf(px,dir){
 var g=new THREE.Group();
 g.position.set(px,0,4);
@@ -93,7 +94,7 @@ p(78,4,4,39,2,frame);
 p(78,4,4,39,228,frame);
 p(4,230,4,2,115,frame);
 p(4,230,4,76,115,frame);
-var hd=p(3,16,3,70,110,steel0());
+p(3,16,3,70,110,steel0());
 scene.add(g);
 return g;
 }
@@ -188,36 +189,54 @@ box(tx0+0.8,5,tx0+tw-0.8,5.4,80.8,80+th2-0.8,tvs,false);
 box(305,0,405,20,155,158,ivory);
 box(305,0,405,1.5,158,166,ivory);
 
-/* ---------- TAVOLO ROTONDO d120 chiaro con 4 sedie ---------- */
-var TX=225,TY=230;
+/* ---------- TAVOLO RETTANGOLARE 120 x 90 (90 = larghezza vista dal divano), allungabile a 180 (30 per lato) ---------- */
+var TX=225,TY=190;
 var tabM=new THREE.MeshLambertMaterial({color:0xe9dcc3});
+var tabM2=new THREE.MeshLambertMaterial({color:0xefe4cd});
 var chM=new THREE.MeshLambertMaterial({color:0xd8c5a2});
-var tg=new THREE.CylinderGeometry(60,60,4,48);
-var top=new THREE.Mesh(tg,tabM);top.position.set(TX,75,-TY);
-top.add(new THREE.LineSegments(new THREE.EdgesGeometry(tg,30),lm));scene.add(top);
-var lg=new THREE.CylinderGeometry(6,10,73,20);
-var leg=new THREE.Mesh(lg,tabM);leg.position.set(TX,36.5,-TY);scene.add(leg);
-var fg=new THREE.CylinderGeometry(30,30,2,32);
-var foot=new THREE.Mesh(fg,tabM);foot.position.set(TX,1,-TY);scene.add(foot);
-function chair(phi){
-var g=new THREE.Group();
-var r=66;
-function part(w,h,d,x,y,z){
+var tableG=new THREE.Group();
+scene.add(tableG);
+function tpart(w,h,d,x,y,z,m){
 var geo=new THREE.BoxGeometry(w,h,d);
-var m=new THREE.Mesh(geo,chM);m.position.set(x,y,z);
+var me=new THREE.Mesh(geo,m);me.position.set(x,y,z);
+me.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),lm));tableG.add(me);return me;
+}
+tpart(90,4,120,TX,75,-TY,tabM);
+var fl1=tpart(90,3,30,TX,73.5,-TY,tabM2);
+var fl2=tpart(90,3,30,TX,73.5,-TY,tabM2);
+tpart(5,73,5,TX-38,36.5,-(TY-50),tabM);
+tpart(5,73,5,TX+38,36.5,-(TY-50),tabM);
+tpart(5,73,5,TX-38,36.5,-(TY+50),tabM);
+tpart(5,73,5,TX+38,36.5,-(TY+50),tabM);
+var tE=0,tEt=0;
+function chair(x,y,phi){
+var g=new THREE.Group();
+function part(w,h,d,px,py,pz){
+var geo=new THREE.BoxGeometry(w,h,d);
+var m=new THREE.Mesh(geo,chM);m.position.set(px,py,pz);
 m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),lm));g.add(m);
 }
 part(42,4,42,0,45,0);
 part(3,42,42,19.5,67,0);
 var o=[[-18,-18],[-18,18],[18,-18],[18,18]];
 for(var q=0;q<4;q++){part(3,43,3,o[q][0],21.5,o[q][1]);}
-g.position.set(TX+r*Math.cos(phi),0,-(TY+r*Math.sin(phi)));
 g.rotation.y=phi;
+g.position.set(x,0,-y);
 scene.add(g);
+return g;
 }
-chair(0);chair(Math.PI/2);chair(Math.PI);chair(3*Math.PI/2);
+var chS=[chair(TX+55,TY+28,0),chair(TX+55,TY-28,0),chair(TX-55,TY+28,Math.PI),chair(TX-55,TY-28,Math.PI)];
+var chN=chair(TX,TY+70,Math.PI/2);
+var chM2=chair(TX,TY-70,3*Math.PI/2);
+function updateTable(){
+fl1.position.z=-(TY+45+tE);fl2.position.z=-(TY-45-tE);
+fl1.visible=fl2.visible=tE>0.5;
+chN.position.z=-(TY+70+tE);chM2.position.z=-(TY-70-tE);
+document.getElementById('tl').textContent=Math.round(120+2*tE)+' x 90';
+}
+updateTable();
 
-/* ---------- DIVANO con recliner: il bracciolo resta fermo, si allunga solo la seduta ---------- */
+/* ---------- DIVANO con recliner: il bracciolo resta fermo, si allunga solo la parte sotto ---------- */
 var sofaM=new THREE.MeshLambertMaterial({color:0x8f8a84});
 var sofaL=new THREE.MeshLambertMaterial({color:0xa39e97});
 var legM=new THREE.MeshLambertMaterial({color:0x2a2a2a});
@@ -247,6 +266,7 @@ return {arm:ub(sofaM),base:ub(sofaM),seat:ub(sofaL),l1:ub(legM,false),l2:ub(legM
 var W=makeSide(),E=makeSide();
 var cw=0,ce=0,tw_=0,te_=0;
 function updateSofa(){
+/* bracciolo SEMPRE fermo (SY0..SY1): si muove solo base+seduta */
 setb(W.arm,CX0-AW,SY0,CX0,SY1,8,60);
 setb(W.base,CX0,SY0-cw,CX0+CHW,SY0,8,38);
 setb(W.seat,CX0,SY0-cw,CX0+CHW,SY0,38,50);
@@ -267,14 +287,15 @@ document.getElementById('len').textContent=t.length?t.join(' / '):'nessuno';
 var running=false;
 function tick(){
 cw+=(tw_-cw)*0.2;ce+=(te_-ce)*0.2;
-dA+=(dAt-dA)*0.15;sl+=(slt-sl)*0.15;wA+=(wAt-wA)*0.15;
+dA+=(dAt-dA)*0.15;sl+=(slt-sl)*0.15;wA+=(wAt-wA)*0.15;tE+=(tEt-tE)*0.2;
 if(Math.abs(tw_-cw)<0.1)cw=tw_;
 if(Math.abs(te_-ce)<0.1)ce=te_;
 if(Math.abs(dAt-dA)<0.3)dA=dAt;
 if(Math.abs(slt-sl)<0.3)sl=slt;
 if(Math.abs(wAt-wA)<0.3)wA=wAt;
-updateSofa();applyDoors();render();
-if(cw!==tw_||ce!==te_||dA!==dAt||sl!==slt||wA!==wAt){requestAnimationFrame(tick);}else{running=false;}
+if(Math.abs(tEt-tE)<0.1)tE=tEt;
+updateSofa();applyDoors();updateTable();render();
+if(cw!==tw_||ce!==te_||dA!==dAt||sl!==slt||wA!==wAt||tE!==tEt){requestAnimationFrame(tick);}else{running=false;}
 }
 function go(){if(!running){running=true;requestAnimationFrame(tick);}}
 function togW(){tw_=(tw_===0)?MAXW:0;go();}
@@ -282,6 +303,7 @@ function togE(){te_=(te_===0)?MAXE:0;go();}
 function togD(){dAt=(dAt===0)?85:0;document.getElementById('bD').textContent=dAt?'Chiudi porta battente':'Apri porta battente';go();}
 function togS(){slt=(slt===0)?80:0;document.getElementById('bS').textContent=slt?'Chiudi porta scorrevole':'Apri porta scorrevole';go();}
 function togF(){wAt=(wAt===0)?85:0;document.getElementById('bF').textContent=wAt?'Chiudi porta finestra':'Apri porta finestra';go();}
+function togT(){tEt=(tEt===0)?30:0;document.getElementById('bT').textContent=tEt?'Accorcia tavolo a 120':'Allunga tavolo a 180';go();}
 updateSofa();
 
 /* ---------- pavimento ---------- */
@@ -359,7 +381,7 @@ hl(355,25,112,'TV 50"');
 hl(355,25,175,'mensola');
 hl(300,40,15,'da terra 30');
 hl(278,438,90,'divano h 70');
-hl(TX,TY,95,'tavolo Ø 120');
+hl(TX,TY,95,'tavolo 120x90 (180)');
 hl(110,610,180,'battente');
 hl(425,621,180,'scorrevole');
 
@@ -383,13 +405,14 @@ var rc=cv.getBoundingClientRect();
 mv.x=((cx-rc.left)/rc.width)*2-1;mv.y=-((cy-rc.top)/rc.height)*2+1;
 ray.setFromCamera(mv,cam);
 var sofaList=wMeshes.concat(eMeshes).filter(function(m){return m.visible;});
-var all=sofaList.concat([leaf,slideLeaf,winL,winR]);
+var all=sofaList.concat([leaf,slideLeaf,winL,winR,tableG]);
 var hits=ray.intersectObjects(all,true);
 for(var i=0;i<hits.length;i++){
 var o=hits[i].object;
 if(under(o,leaf)){togD();return;}
 if(under(o,slideLeaf)){togS();return;}
 if(under(o,winL)||under(o,winR)){togF();return;}
+if(under(o,tableG)){togT();return;}
 var k;
 for(k=0;k<wMeshes.length;k++){if(under(o,wMeshes[k])){togW();return;}}
 for(k=0;k<eMeshes.length;k++){if(under(o,eMeshes[k])){togE();return;}}
@@ -428,6 +451,7 @@ document.getElementById('bR').onclick=togW;
 document.getElementById('bD').onclick=togD;
 document.getElementById('bS').onclick=togS;
 document.getElementById('bF').onclick=togF;
+document.getElementById('bT').onclick=togT;
 resize();
 })();
 </script>
