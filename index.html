@@ -210,7 +210,7 @@ scene.add(g);
 }
 chair(0);chair(Math.PI/2);chair(Math.PI);chair(3*Math.PI/2);
 
-/* ---------- DIVANO con recliner ai due lati (si aprono in avanti, in lunghezza) ---------- */
+/* ---------- DIVANO con recliner ai due lati: il bracciolo resta fermo, si allunga solo la seduta ---------- */
 var sofaM=new THREE.MeshLambertMaterial({color:0x8f8a84});
 var sofaL=new THREE.MeshLambertMaterial({color:0xa39e97});
 var legM=new THREE.MeshLambertMaterial({color:0x2a2a2a});
@@ -240,17 +240,17 @@ return {arm:ub(sofaM),base:ub(sofaM),seat:ub(sofaL),l1:ub(legM,false),l2:ub(legM
 var W=makeSide(),E=makeSide();
 var cw=0,ce=0,tw_=0,te_=0;
 function updateSofa(){
-setb(W.arm,CX0-AW,SY0-cw,CX0,SY1,8,60);
+setb(W.arm,CX0-AW,SY0,CX0,SY1,8,60);
 setb(W.base,CX0,SY0-cw,CX0+CHW,SY0,8,38);
 setb(W.seat,CX0,SY0-cw,CX0+CHW,SY0,38,50);
-setb(W.l1,CX0-AW+4,SY0-cw+4,CX0-AW+8,SY0-cw+8,0,8);
+setb(W.l1,CX0-AW+4,SY0+4,CX0-AW+8,SY0+8,0,8);
 setb(W.l2,CX0-AW+4,SY1-8,CX0-AW+8,SY1-4,0,8);
 setb(W.l3,CX0+CHW-8,SY0-cw+4,CX0+CHW-4,SY0-cw+8,0,8);
 W.l3.visible=cw>0.5;
-setb(E.arm,CX1,SY0-ce,CX1+AW,SY1,8,60);
+setb(E.arm,CX1,SY0,CX1+AW,SY1,8,60);
 setb(E.base,CX1-CHW,SY0-ce,CX1,SY0,8,38);
 setb(E.seat,CX1-CHW,SY0-ce,CX1,SY0,38,50);
-setb(E.l1,CX1+AW-8,SY0-ce+4,CX1+AW-4,SY0-ce+8,0,8);
+setb(E.l1,CX1+AW-8,SY0+4,CX1+AW-4,SY0+8,0,8);
 setb(E.l2,CX1+AW-8,SY1-8,CX1+AW-4,SY1-4,0,8);
 setb(E.l3,CX1-CHW+4,SY0-ce+4,CX1-CHW+8,SY0-ce+8,0,8);
 E.l3.visible=ce>0.5;
