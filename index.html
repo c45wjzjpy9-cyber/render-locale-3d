@@ -19,6 +19,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <button id="b1">Prospettiva</button><button id="b2">Dall'alto</button><button id="b3">Frontale</button><button id="b4">Da dietro</button>
 <button id="b5">Cucina</button><button id="b6">Muro 321</button><button id="b7">Pilastro</button><button id="b8">TV</button><button id="b9">Divano</button>
 <button id="bL">Recliner sinistra</button><button id="bR">Recliner destra</button>
+<button id="bD">Apri porta battente</button><button id="bS">Apri porta scorrevole</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
 <div id="info">Divano 230 cm di larghezza &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tocca un bracciolo (o i pulsanti) per aprire/chiudere il recliner in avanti</div>
@@ -59,11 +60,39 @@ box(281.5,-T,441.5,0);
 box(92,560,105,660,210,270);
 box(428.5,579.5,441.5,663,210,270);
 box(125.5,-T,281.5,0,230,270);
-var wood=new THREE.MeshLambertMaterial({color:0x9a6b3f,transparent:true,opacity:0.8});
 var glass=new THREE.MeshLambertMaterial({color:0x7fb6e6,transparent:true,opacity:0.35,side:THREE.DoubleSide});
 var frame=new THREE.MeshLambertMaterial({color:0x444444});
-box(96,560,101,660,0,210,wood);
-box(433,579.5,438,663,0,210,wood);
+var doorIv=new THREE.MeshLambertMaterial({color:0xf2ead2});
+
+/* ---------- PORTE AVORIO ---------- */
+/* battente 100 cm (parete x=105, y 560..660): si apre verso l'interno, cerniera a y=660 */
+var doorPivot=new THREE.Group();
+doorPivot.position.set(105,0,-660);
+scene.add(doorPivot);
+var leafG=new THREE.BoxGeometry(4,210,100);
+var leaf=new THREE.Mesh(leafG,doorIv);
+leaf.position.set(-2,105,50);
+leaf.add(new THREE.LineSegments(new THREE.EdgesGeometry(leafG),lm));
+doorPivot.add(leaf);
+var hG=new THREE.BoxGeometry(2,3,10);
+var handle=new THREE.Mesh(hG,steel0());
+function steel0(){return new THREE.MeshLambertMaterial({color:0xbfc3c8});}
+handle.position.set(2.5,100,90);
+leaf.add(handle);
+/* scorrevole 80 cm (parete x=428.5, y 579.5..663): scorre lungo la parete verso y decrescente */
+var slG=new THREE.BoxGeometry(4,210,83.5);
+var slideLeaf=new THREE.Mesh(slG,doorIv);
+slideLeaf.add(new THREE.LineSegments(new THREE.EdgesGeometry(slG),lm));
+var slh=new THREE.Mesh(new THREE.BoxGeometry(2,10,3),steel0());slh.position.set(-2.5,100,-30);slideLeaf.add(slh);
+scene.add(slideLeaf);
+var dA=0,dAt=0,sl=0,slt=0;
+function applyDoors(){
+doorPivot.rotation.y=dA*Math.PI/180;
+slideLeaf.position.set(426.5,105,-621.25+sl);
+}
+applyDoors();
+
+/* vetrata */
 box(125.5,-8,281.5,-5,0,230,glass,false);
 box(201,-9,206,-4,0,230,frame,false);
 box(125.5,-9,281.5,-4,226,230,frame,false);
@@ -152,6 +181,35 @@ box(tx0+0.8,5,tx0+tw-0.8,5.4,80.8,80+th2-0.8,tvs,false);
 box(305,0,405,20,155,158,ivory);
 box(305,0,405,1.5,158,166,ivory);
 
+/* ---------- TAVOLO ROTONDO d120 chiaro con 4 sedie ---------- */
+var TX=225,TY=230;
+var tabM=new THREE.MeshLambertMaterial({color:0xe9dcc3});
+var chM=new THREE.MeshLambertMaterial({color:0xd8c5a2});
+var tg=new THREE.CylinderGeometry(60,60,4,48);
+var top=new THREE.Mesh(tg,tabM);top.position.set(TX,75,-TY);
+top.add(new THREE.LineSegments(new THREE.EdgesGeometry(tg,30),lm));scene.add(top);
+var lg=new THREE.CylinderGeometry(6,10,73,20);
+var leg=new THREE.Mesh(lg,tabM);leg.position.set(TX,36.5,-TY);scene.add(leg);
+var fg=new THREE.CylinderGeometry(30,30,2,32);
+var foot=new THREE.Mesh(fg,tabM);foot.position.set(TX,1,-TY);scene.add(foot);
+function chair(phi){
+var g=new THREE.Group();
+var r=66;
+function part(w,h,d,x,y,z){
+var geo=new THREE.BoxGeometry(w,h,d);
+var m=new THREE.Mesh(geo,chM);m.position.set(x,y,z);
+m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),lm));g.add(m);
+}
+part(42,4,42,0,45,0);
+part(3,42,42,19.5,67,0);
+var o=[[-18,-18],[-18,18],[18,-18],[18,18]];
+for(var q=0;q<4;q++){part(3,43,3,o[q][0],21.5,o[q][1]);}
+g.position.set(TX+r*Math.cos(phi),0,-(TY+r*Math.sin(phi)));
+g.rotation.y=phi;
+scene.add(g);
+}
+chair(0);chair(Math.PI/2);chair(Math.PI);chair(3*Math.PI/2);
+
 /* ---------- DIVANO con recliner ai due lati (si aprono in avanti, in lunghezza) ---------- */
 var sofaM=new THREE.MeshLambertMaterial({color:0x8f8a84});
 var sofaL=new THREE.MeshLambertMaterial({color:0xa39e97});
@@ -182,7 +240,6 @@ return {arm:ub(sofaM),base:ub(sofaM),seat:ub(sofaL),l1:ub(legM,false),l2:ub(legM
 var W=makeSide(),E=makeSide();
 var cw=0,ce=0,tw_=0,te_=0;
 function updateSofa(){
-/* lato basso-x (W): bracciolo a CX0-AW..CX0, recliner CX0..CX0+CHW, si allunga verso la TV (y decrescente) */
 setb(W.arm,CX0-AW,SY0-cw,CX0,SY1,8,60);
 setb(W.base,CX0,SY0-cw,CX0+CHW,SY0,8,38);
 setb(W.seat,CX0,SY0-cw,CX0+CHW,SY0,38,50);
@@ -203,14 +260,19 @@ document.getElementById('len').textContent=t.length?t.join(' / '):'nessuno';
 var running=false;
 function tick(){
 cw+=(tw_-cw)*0.2;ce+=(te_-ce)*0.2;
+dA+=(dAt-dA)*0.15;sl+=(slt-sl)*0.15;
 if(Math.abs(tw_-cw)<0.1)cw=tw_;
 if(Math.abs(te_-ce)<0.1)ce=te_;
-updateSofa();render();
-if(cw!==tw_||ce!==te_){requestAnimationFrame(tick);}else{running=false;}
+if(Math.abs(dAt-dA)<0.3)dA=dAt;
+if(Math.abs(slt-sl)<0.3)sl=slt;
+updateSofa();applyDoors();render();
+if(cw!==tw_||ce!==te_||dA!==dAt||sl!==slt){requestAnimationFrame(tick);}else{running=false;}
 }
 function go(){if(!running){running=true;requestAnimationFrame(tick);}}
 function togW(){tw_=(tw_===0)?MAXW:0;go();}
 function togE(){te_=(te_===0)?MAXE:0;go();}
+function togD(){dAt=(dAt===0)?85:0;document.getElementById('bD').textContent=dAt?'Chiudi porta battente':'Apri porta battente';go();}
+function togS(){slt=(slt===0)?80:0;document.getElementById('bS').textContent=slt?'Chiudi porta scorrevole':'Apri porta scorrevole';go();}
 updateSofa();
 
 /* ---------- pavimento ---------- */
@@ -288,6 +350,9 @@ hl(355,25,112,'TV 50"');
 hl(355,25,175,'mensola');
 hl(300,40,15,'da terra 30');
 hl(278,438,90,'divano h 70');
+hl(TX,TY,95,'tavolo Ø 120');
+hl(110,610,180,'battente');
+hl(425,621,180,'scorrevole');
 
 /* ---------- camera e interazione ---------- */
 var tgt=new THREE.Vector3(215,110,-330);
@@ -342,6 +407,8 @@ document.getElementById('b8').onclick=function(){setv(3.14,0.9,950);};
 document.getElementById('b9').onclick=function(){setv(0.3,0.85,850);};
 document.getElementById('bL').onclick=togE;
 document.getElementById('bR').onclick=togW;
+document.getElementById('bD').onclick=togD;
+document.getElementById('bS').onclick=togS;
 resize();
 })();
 </script>
