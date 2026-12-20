@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Locale 3D</title>
+<style>
+body{margin:0;background:#1a1a1a;color:#fff;font-family:-apple-system,Segoe UI,Arial,sans-serif;overflow:hidden}
+#bar{padding:8px;display:flex;flex-wrap:wrap;gap:8px;position:absolute;z-index:5;top:0;left:0;right:0}
+button{background:#222;color:#fff;border:1px solid #555;border-radius:10px;padding:10px 16px;font-size:16px}
+button:active{background:#444}
+#c{position:absolute;inset:0}
+.lbl{background:#eef2f8;color:#1f4e8c;border:1px solid #1f4e8c;font-size:11px;padding:1px 4px;white-space:nowrap}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="bar"></div><div id="c"></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+
+/* ===== DATI (cm). Pianta: x verso destra, y verso l'alto (y=0 parete finestra) ===== */
+const H=270, T=10;
+const W=428.5, L=660;          // larghezza e lunghezza
+const DOOR={a:125.5,b:281.5,h:230}; // porta-finestra 156
+const KIT={len:530,depth:60,base:90,wallFrom:150,tall:230,tallLen:60};
+const SOFA={x:150,y:330,w:230,d:90,h:70};
+const TV={y:60,w:112,h:65,z:120};
+const WARD={cx:300,w:170,d:60,h:200,win:{w:70,h:128,sill:70}};
+
+const P=(x,y,z=0)=>new THREE.Vector3(x,z,-y);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x202020);
+const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,1,5000);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(devicePixelRatio);
+const r2=new CSS2DRenderer();r2.setSize(innerWidth,innerHeight);r2.domElement.style.cssText='position:absolute;top:0;pointer-events:none';
+const host=document.getElementById('c');host.append(ren.domElement,r2.domElement);
+const ctl=new OrbitControls(cam,ren.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x666666,1.1));
+const dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(300,800,200);scene.add(dl);
+const grid=new THREE.GridHelper(1600,40,0x888888,0x444444);grid.position.set(W/2,-0.5,-L/2);scene.add(grid);
+
+const M=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+const mWall=M(0xd8d2c8),mTop=M(0xffffff),mFloor=M(0xead5b0),mWood=M(0xc99a5b),mWhite=M(0xf1f1f1),
+ mGlass=new THREE.MeshStandardMaterial({color:0x5a7fa0,transparent:true,opacity:.55}),mDark=M(0x111111),mSofa=M(0x8a8178),mSofaD=M(0x6b6560),mBlack=M(0x050505);
+
+function box(x0,y0,z0,x1,y1,z1,mat){ // piano x0..x1,y0..y1 ; altezza z0..z1
+  const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(z1-z0),Math.abs(y1-y0)),mat);
+  m.position.copy(P((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));scene.add(m);return m;}
+function label(txt,x,y,z){const d=document.createElement('div');d.className='lbl';d.textContent=txt;
+  const o=new CSS2DObject(d);o.position.copy(P(x,y,z));scene.add(o);}
+
+// pavimento
+box(0,0,-1,W,L,0,mFloor);
+
+// parete generica con aperture: (ax,ay)->(bx,by), aperture [{a,b,h,sill,mat}] distanze lungo la parete
+function wall(ax,ay,bx,by,ops=[]){
+  const len=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/len,uy=(by-ay)/len;
+  const nx=-uy*T/2,ny=ux*T/2; // spessore centrato verso l'esterno
+  const seg=(s,e,z0,z1,mat)=>{if(e-s<0.01)return;
+    const m=new THREE.Mesh(new THREE.BoxGeometry(e-s,z1-z0,T),mat);
+    const cx=ax+ux*(s+e)/2,cy=ay+uy*(s+e)/2;
+    m.position.copy(P(cx,cy,(z0+z1)/2));m.rotation.y=Math.atan2(uy,ux);scene.add(m);return m;};
+  const pts=[0,len];ops.forEach(o=>pts.push(o.a,o.b));pts.sort((p,q)=>p-q);
+  for(let i=0;i<pts.length-1;i++){const s=pts[i],e=pts[i+1];if(e-s<0.01)continue;
+    const o=ops.find(o=>s>=o.a-0.01&&e<=o.b+0.01);
+    if(!o)seg(s,e,0,H,mWall);else{if(o.sill)seg(s,e,0,o.sill,mWall);seg(s,e,o.h,H,mWall);
+      const g=new THREE.Mesh(new THREE.BoxGeometry(e-s-2,o.h-(o.sill||0),1.5),o.mat||mGlass);
+      g.position.copy(P(ax+ux*(s+e)/2,ay+uy*(s+e)/2,((o.sill||0)+o.h)/2));g.rotation.y=Math.atan2(uy,ux);scene.add(g);}}
+  // bordo bianco in alto
+  const t=new THREE.Mesh(new THREE.BoxGeometry(len+T,2,T+1),mTop);
+  t.position.copy(P((ax+bx)/2,(ay+by)/2,H+1));t.rotation.y=Math.atan2(uy,ux);scene.add(t);
+}
+
+// contorno (vedi pianta IMG_0202)
+wall(0,0,DOOR.b+ (W-DOOR.b)+0,0,[{a:DOOR.a,b:DOOR.b,h:DOOR.h}]);      // fronte con porta-finestra 156
+wall(W,0,W,121);                                                      // 121
+wall(W,121,W+21.5,121);wall(W+21.5,121,W+21.5,173.5);wall(W+21.5,173.5,W,173.5); // nicchia/pilastro 52,5x21,5
+wall(W,173.5,W,L,[{a:406,b:486.5,h:210,mat:mWood}]);                  // 406 + apertura 80 h210
+wall(W,L,105,L);                                                      // 321 (muro con armadio)
+wall(105,L,105,530,[{a:0,b:100,h:210,mat:mWood}]);                    // 100 porta h210
+wall(105,530,0,530);                                                  // 105
+wall(0,530,0,0);                                                      // 530 lato cucina
+
+// cucina lungo x=0
+box(0,0,0,KIT.depth,KIT.tallLen,KIT.tall,mWhite);
+box(0,KIT.len-KIT.tallLen,0,KIT.depth,KIT.len,KIT.tall,mWhite);
+box(0,KIT.tallLen,0,KIT.depth,KIT.len-KIT.tallLen,KIT.base,mWhite);
+box(0,KIT.tallLen,KIT.base,KIT.depth,KIT.len-KIT.tallLen,KIT.base+3,M(0xffffff));
+box(0,KIT.tallLen,KIT.wallFrom,35,KIT.len-KIT.tallLen,H,mWhite);
+box(5,150,KIT.base+3.2,45,190,KIT.base+3.6,mDark);       // lavello
+box(10,300,KIT.base+3.2,50,360,KIT.base+3.6,mBlack);     // piano cottura
+box(KIT.depth-1,KIT.len-KIT.tallLen+8,150,KIT.depth,KIT.len-8,170,mBlack); // forno
+box(KIT.depth-1,KIT.len-KIT.tallLen+8,100,KIT.depth,KIT.len-8,120,mBlack);
+
+// divano
+box(SOFA.x,SOFA.y,0,SOFA.x+SOFA.w,SOFA.y+SOFA.d,40,mSofaD);
+box(SOFA.x,SOFA.y+SOFA.d-25,40,SOFA.x+SOFA.w,SOFA.y+SOFA.d,SOFA.h,mSofa);
+box(SOFA.x,SOFA.y,40,SOFA.x+SOFA.w,SOFA.y+SOFA.d-25,50,mSofa);
+
+// TV + mensola su parete destra (tratto 121)
+box(W-4,TV.y-TV.w/2,TV.z,W,TV.y+TV.w/2,TV.z+TV.h,mBlack);
+box(W-20,TV.y-60,TV.z-8,W,TV.y+60,TV.z-5,mWood);
+
+// armadio con finestra sul muro 321
+const wx0=WARD.cx-WARD.w/2,wx1=WARD.cx+WARD.w/2,wy=L-T/2;
+const wy0=wy-WARD.d;
+const fx0=WARD.cx-WARD.win.w/2,fx1=WARD.cx+WARD.win.w/2;
+box(wx0,wy0,0,fx0,wy,WARD.h,mWood);box(fx1,wy0,0,wx1,wy,WARD.h,mWood);
+box(fx0,wy0,WARD.win.sill+WARD.win.h,fx1,wy,WARD.h,mWood);
+box(fx0,wy0,0,fx1,wy,WARD.win.sill,mWood);
+box(fx0,wy-1,WARD.win.sill,fx1,wy,WARD.win.sill+WARD.win.h,new THREE.MeshStandardMaterial({color:0xbfe9f5,emissive:0x5599aa}));
+
+// quote
+[['428,5',W/2,-25,0],['156',(DOOR.a+DOOR.b)/2,-15,0],['125,5',DOOR.a/2,-15,0],['147',(DOOR.b+W)/2,-15,0],
+ ['530',-15,265,0],['410',-15,265,KIT.base],['pensili 150',0,265,KIT.wallFrom],['base 90',20,265,KIT.base],
+ ['h 270',-15,-15,H],['h 230',(DOOR.a+DOOR.b)/2,0,DOOR.h],['321',(105+W)/2,L,H],['406',W,376,H],['121',W,60,H],
+ ['52,5',W+21,147,100],['105',52,530,H],['divano h 70',SOFA.x+SOFA.w/2,SOFA.y+SOFA.d/2,SOFA.h],['230',SOFA.x+SOFA.w/2,SOFA.y,5],
+ ['TV 50"',W,TV.y,TV.z+TV.h],['mensola',W,TV.y,TV.z-8],['70x128',WARD.cx,L,WARD.win.sill+WARD.win.h/2],['h 200',wx0,L,WARD.h],
+ ['h 210',105,600,210],['80',W,620,100]].forEach(a=>label(...a.slice(0,1),...a.slice(1)));
+
+// viste
+const V={
+ 'Prospettiva':[[W+250,650,-L-250],[W/2,0,-L/2]],
+ "Dall'alto":[[W/2,1200,-L/2+0.1],[W/2,0,-L/2]],
+ 'Frontale':[[W/2,320,500],[W/2,100,-L/2]],
+ 'Da dietro':[[W/2,450,-L-700],[W/2,100,-L/2]],
+ 'Cucina':[[900,420,-265],[0,100,-265]],
+ 'Muro 321':[[270,260,-150],[270,120,-L]],
+ 'Pilastro':[[200,200,-150],[W+10,130,-147]],
+ 'TV':[[150,210,-300],[W,120,-60]],
+ 'Divano':[[W/2,330,-50],[SOFA.x+SOFA.w/2,35,-SOFA.y-45]]
+};
+const bar=document.getElementById('bar');
+function go(n){const [c,t]=V[n];cam.position.set(...c);ctl.target.set(...t);ctl.update();}
+for(const n in V){const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(n);bar.append(b);}
+go('Prospettiva');
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);r2.setSize(innerWidth,innerHeight);});
+(function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam);r2.render(scene,cam);})();
+</script></body></html>
