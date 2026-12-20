@@ -24,7 +24,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <button id="bT">Allunga tavolo a 180</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca divano, porte, porta finestra o tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 7</i></div>
+<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca divano, porte, porta finestra o tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 8</i></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -67,6 +67,7 @@ var frame=new THREE.MeshLambertMaterial({color:0x444444});
 var doorIv=new THREE.MeshLambertMaterial({color:0xf2ead2});
 var bronzeGlass=new THREE.MeshLambertMaterial({color:0x9a6b3a,transparent:true,opacity:0.45,side:THREE.DoubleSide});
 var bronzeFrame=new THREE.MeshLambertMaterial({color:0x5a3d1e});
+var beige=new THREE.MeshLambertMaterial({color:0xe0ccb1});
 function steel0(){return new THREE.MeshLambertMaterial({color:0xbfc3c8});}
 
 /* ---------- PORTA BATTENTE AVORIO (100 cm, verso l'interno) ---------- */
@@ -122,10 +123,11 @@ for(var j=0;j<8;j++){box(418.5,81+j*5,428.5,81+j*5+5,10,210,rad);}
 var oak=new THREE.MeshLambertMaterial({color:0xc8a574});
 var mir=new THREE.MeshLambertMaterial({color:0xaec6d6,emissive:0x2a3a46});
 var D=35;
-box(200,673-D,250,673,30,230,oak);
-box(320,673-D,370,673,30,230,oak);
-box(250,673-D,320,673,30,66,oak);
-box(250,673-D,320,673,194,230,oak);
+/* mobile che incornicia lo specchio (parete tra le due porte): beige #E0CCB1 */
+box(200,673-D,250,673,30,230,beige);
+box(320,673-D,370,673,30,230,beige);
+box(250,673-D,320,673,30,66,beige);
+box(250,673-D,320,673,194,230,beige);
 box(250,671,320,673,66,194,mir);
 var white=new THREE.MeshLambertMaterial({color:0xf6f6f4});
 var cream=new THREE.MeshLambertMaterial({color:0xefd9bd});
@@ -184,19 +186,18 @@ box(393,Y0+60.3,397,Y0+64,0,230,frame,false);
 box(393,Y0+116,397,Y0+119.7,0,230,frame,false);
 box(393,Y0+60.3,397,Y0+119.7,0,4,frame,false);
 box(393,Y0+60.3,397,Y0+119.7,226,230,frame,false);
-var ivory=new THREE.MeshLambertMaterial({color:0xf2ead2});
-var ivfront=new THREE.MeshLambertMaterial({color:0xf5eed9,emissive:0x1a1710});
 var led=new THREE.MeshBasicMaterial({color:0x4fc3ff});
 var tvf=new THREE.MeshLambertMaterial({color:0xb5b8bc});
 var tvs=new THREE.MeshLambertMaterial({color:0x050506});
-box(295,0,415,33,30,60,ivory);
-box(295.3,33,414.7,35.1,30.3,59.7,ivfront);
+/* mobile TV e mensola: beige #E0CCB1 */
+box(295,0,415,33,30,60,beige);
+box(295.3,33,414.7,35.1,30.3,59.7,beige);
 box(297,34.8,413,35.5,58.5,59,led,false);
 var tw=110.7,th2=62.3,tx0=355-tw/2;
 box(tx0,0,tx0+tw,5,80,80+th2,tvf);
 box(tx0+0.8,5,tx0+tw-0.8,5.4,80.8,80+th2-0.8,tvs,false);
-box(305,0,405,20,155,158,ivory);
-box(305,0,405,1.5,158,166,ivory);
+box(305,0,405,20,155,158,beige);
+box(305,0,405,1.5,158,166,beige);
 
 /* ---------- TAVOLO RETTANGOLARE 120 x 90 allungabile a 180, sedie infilate sotto ---------- */
 var TX=225,TY=190;
@@ -234,7 +235,6 @@ g.position.set(x,0,-y);
 scene.add(g);
 return g;
 }
-/* sedie completamente sotto il piano: seduta e schienale dentro i 90 cm di larghezza */
 var chR1=chair(TX+24,TY+28,0),chR2=chair(TX+24,TY-28,0),chL1=chair(TX-24,TY+28,Math.PI),chL2=chair(TX-24,TY-28,Math.PI);
 function updateTable(){
 fl1.position.z=-(TY+45+tE);fl2.position.z=-(TY-45-tE);
