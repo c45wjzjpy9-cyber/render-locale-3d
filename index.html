@@ -19,14 +19,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <body>
 <div id="bar">
 <button id="b1">Prospettiva</button><button id="b2">Dall'alto</button><button id="b3">Frontale</button><button id="b4">Da dietro</button>
-<button id="b5">Cucina</button><button id="b6">Muro 321</button><button id="b7">Pilastro</button><button id="b8">TV</button><button id="b9">Divano</button>
 <button id="bL">Recliner sinistra</button><button id="bR">Recliner destra</button>
-<button id="bD">Apri porta battente</button><button id="bS">Apri porta scorrevole</button><button id="bF">Apri porta finestra</button>
 <button id="bQ">Tavolo rotondo Ø120</button><button id="bT">Allunga tavolo a 180</button>
-<button id="bM">Mostra misure</button>
+<button id="bM">Misure</button>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca il tavolo per allungarlo/accorciarlo; usa il pulsante per renderlo rotondo &nbsp;·&nbsp; <i>versione 14</i></div>
+<div id="info">Divano 230 cm &nbsp;·&nbsp; recliner aperti: <b id="len">nessuno</b> &nbsp;·&nbsp; tavolo: <b id="tl">120 x 90</b> cm &nbsp;·&nbsp; tocca porte, porta finestra, divano e tavolo per aprirli/allungarli &nbsp;·&nbsp; <i>versione 15</i></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -338,9 +336,9 @@ if(cw!==tw_||ce!==te_||dA!==dAt||sl!==slt||wA!==wAt||tE!==tEt){requestAnimationF
 function go(){if(!running){running=true;requestAnimationFrame(tick);}}
 function togW(){tw_=(tw_===0)?MAXW:0;go();}
 function togE(){te_=(te_===0)?MAXE:0;go();}
-function togD(){dAt=(dAt===0)?85:0;document.getElementById('bD').textContent=dAt?'Chiudi porta battente':'Apri porta battente';go();}
-function togS(){slt=(slt===0)?80:0;document.getElementById('bS').textContent=slt?'Chiudi porta scorrevole':'Apri porta scorrevole';go();}
-function togF(){wAt=(wAt===0)?85:0;document.getElementById('bF').textContent=wAt?'Chiudi porta finestra':'Apri porta finestra';go();}
+function togD(){dAt=(dAt===0)?85:0;go();}
+function togS(){slt=(slt===0)?80:0;go();}
+function togF(){wAt=(wAt===0)?85:0;go();}
 function togT(){if(round)return;tEt=(tEt===0)?30:0;document.getElementById('bT').textContent=tEt?'Accorcia tavolo a 120':'Allunga tavolo a 180';go();}
 function togQ(){
 round=!round;
@@ -351,7 +349,7 @@ go();
 }
 updateSofa();
 
-/* ---------- LAMPADA AD ARCO: base subito dietro il divano (lato porta scorrevole); la proiezione a terra dell'arco forma 35 gradi col muro della porta scorrevole ---------- */
+/* ---------- LAMPADA AD ARCO: proiezione a terra a 35 gradi col muro della porta scorrevole ---------- */
 var BX=412.5,BY=510;
 var LANG=35*Math.PI/180;
 var LREACH=212;
@@ -471,7 +469,7 @@ dim(BX-12.5,BY+28,BX+12.5,BY+28,BASEH);
 (function(){var s=mkLabel(Math.round(Math.atan2(BX-SX,BY-SYL)*180/Math.PI)+'°');s.position.set(BX-25,6,-(BY-60));mG.add(s);})();
 
 var mOn=false;
-document.getElementById('bM').onclick=function(){mOn=!mOn;mG.visible=mOn;this.textContent=mOn?'Nascondi misure':'Mostra misure';render();};
+document.getElementById('bM').onclick=function(){mOn=!mOn;mG.visible=mOn;this.textContent=mOn?'Nascondi misure':'Misure';render();};
 updateTable();
 
 /* ---------- camera e interazione ---------- */
@@ -531,16 +529,8 @@ document.getElementById('b1').onclick=function(){setv(0.7,0.9,1250);};
 document.getElementById('b2').onclick=function(){setv(0,1.55,1350);};
 document.getElementById('b3').onclick=function(){setv(0,0.25,1250);};
 document.getElementById('b4').onclick=function(){setv(2.6,0.6,1300);};
-document.getElementById('b5').onclick=function(){setv(1.2,0.75,950);};
-document.getElementById('b6').onclick=function(){setv(0,0.95,800);};
-document.getElementById('b7').onclick=function(){setv(-1.2,0.85,900);};
-document.getElementById('b8').onclick=function(){setv(3.14,0.9,950);};
-document.getElementById('b9').onclick=function(){setv(0.3,0.85,850);};
 document.getElementById('bL').onclick=togE;
 document.getElementById('bR').onclick=togW;
-document.getElementById('bD').onclick=togD;
-document.getElementById('bS').onclick=togS;
-document.getElementById('bF').onclick=togF;
 document.getElementById('bT').onclick=togT;
 document.getElementById('bQ').onclick=togQ;
 resize();
